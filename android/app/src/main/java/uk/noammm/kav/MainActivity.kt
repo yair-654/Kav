@@ -440,6 +440,7 @@ class MainActivity : ComponentActivity() {
         uk.noammm.kav.ui.StopPhotos.enabled = Prefs.stopPhotos(this)
         Shown.updatePrompts = Prefs.updatePrompts(this)
         Shown.usualLate = Prefs.usualLate(this)
+        Shown.railOnTop = Prefs.railOnTop(this)
         Shown.smallWindow = Prefs.smallWindow(this)
         // An extension taking over paying, or letting it go: the pay buttons follow (PayMode).
         val app = applicationContext
@@ -974,6 +975,7 @@ class KavModel(net: Net? = null, ctx: Context? = null) : ViewModel() {
         uk.noammm.kav.ui.StopPhotos.enabled = Prefs.stopPhotos(ctx)
         Shown.updatePrompts = Prefs.updatePrompts(ctx)
         Shown.usualLate = Prefs.usualLate(ctx)
+        Shown.railOnTop = Prefs.railOnTop(ctx)
         Shown.smallWindow = Prefs.smallWindow(ctx)
         uk.noammm.kav.ui.PayMode.refresh(ctx)
         Checks.ensure(ctx)
@@ -2983,6 +2985,9 @@ object Prefs {
     fun setUpdatePrompts(ctx: Context, on: Boolean) = store(ctx).edit().putBoolean("updatePrompts", on).apply()
     fun usualLate(ctx: Context): Boolean = store(ctx).getBoolean("usualLate", true)
     fun setUsualLate(ctx: Context, on: Boolean) = store(ctx).edit().putBoolean("usualLate", on).apply()
+    // Israel Railways' card above all the routes of a search: off until turned on.
+    fun railOnTop(ctx: Context): Boolean = store(ctx).getBoolean("railOnTop", false)
+    fun setRailOnTop(ctx: Context, on: Boolean) = store(ctx).edit().putBoolean("railOnTop", on).apply()
     // A trip going on in a small window when the rider leaves Kav (Pip): on until turned off.
     fun smallWindow(ctx: Context): Boolean = store(ctx).getBoolean("smallWindow", true)
     fun setSmallWindow(ctx: Context, on: Boolean) = store(ctx).edit().putBoolean("smallWindow", on).apply()
@@ -3364,6 +3369,7 @@ object Prefs {
             .put("confirmEndTrip", confirmEndTrip(ctx))
             .put("getOffAt", getOffAt(ctx).joinToString(","))
             .put("usualLate", usualLate(ctx))
+            .put("railOnTop", railOnTop(ctx))
             .put("smallWindow", smallWindow(ctx))
             .put("mapLabels", mapLabels(ctx).code)
             .put("mapLabelsAdded", mapLabelsAdded(ctx)?.code.orEmpty())
@@ -3433,7 +3439,7 @@ object Prefs {
         o.optJSONObject("linkStyle")?.let { e.putString("linkStyle", uk.noammm.kav.data.ShareStyle.read(it).json().toString()) }
         o.optString("mapLabels").takeIf { it == "en" || it == "he" }?.let { e.putString("mapLabels", it) }
         o.optString("lineBadgeAppearance").takeIf { it.isNotEmpty() }?.let { e.putString("lineBadgeAppearance", LineBadgeAppearance.of(it).name) }
-        for (key in listOf("confirmEndTrip", "usualLate", "smallWindow", "systemFont", "ravPass", "updatePrompts", "autoUpdate", "updatesOnMobile", "timetableOnMobile", "everyPlanner", "askOnOpen", "stopPhotos", "houseCheck")) {
+        for (key in listOf("confirmEndTrip", "usualLate", "railOnTop", "smallWindow", "systemFont", "ravPass", "updatePrompts", "autoUpdate", "updatesOnMobile", "timetableOnMobile", "everyPlanner", "askOnOpen", "stopPhotos", "houseCheck")) {
             if (o.has(key)) e.putBoolean(key, o.optBoolean(key))
         }
         if (o.has("getOffAt")) e.putString("getOffAt", getOffOf(o.optString("getOffAt")).joinToString(","))

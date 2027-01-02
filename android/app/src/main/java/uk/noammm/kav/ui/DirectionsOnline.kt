@@ -1239,8 +1239,9 @@ fun DirectionsOnline(model: KavModel) {
                             listMotion().padding(horizontal = K.gap4, vertical = K.gap2),
                         )
                     }
-                    // Israel Railways' own trains, under the first route that takes the train.
-                    fun androidx.compose.foundation.lazy.LazyListScope.railRow(rail: RailPair) {
+                    // Israel Railways' own trains, under the first route that takes the train, or over all the routes when
+                    // the rider wants them there (Shown.railOnTop). above: how many routes are over it.
+                    fun androidx.compose.foundation.lazy.LazyListScope.railRow(rail: RailPair, above: Int) {
                         item(key = "rail") {
                             val scope = rememberCoroutineScope()
                             // A train journey opens as a trip of its own, like any route, in the railway's name and colours.
@@ -1253,7 +1254,7 @@ fun DirectionsOnline(model: KavModel) {
                                     dampingRatio = 1f, stiffness = 500f,
                                     visibilityThreshold = androidx.compose.ui.unit.IntOffset.VisibilityThreshold,
                                 ),
-                            ).popIn(rail.index + 1, (popKey ?: raw) to sort) { came.before("rail") }) {
+                            ).popIn(above, (popKey ?: raw) to sort) { came.before("rail") }) {
                                 // A train route opens from the timetable: tapped once the week is on the phone.
                                 val week = uk.noammm.kav.data.Timetable.state == uk.noammm.kav.data.Timetable.State.Ready
                                 RailCard(model.net, rail, Modifier.padding(horizontal = K.gap4), onJourney = if (!week) null else { journey ->
@@ -1345,9 +1346,9 @@ fun DirectionsOnline(model: KavModel) {
                     }
                     val rail = railPair(shown, resolved, timeType, departAt / 1000, settings.spare).takeIf { sort == Sort.RECOMMENDED }
                     came.now(if (rail != null) keys + "rail" else keys)
-                    val above = if (rail != null) rail.index + 1 else shown.size
+                    val above = if (rail == null) shown.size else if (Shown.railOnTop) 0 else rail.index + 1
                     routes(0, above)
-                    if (rail != null) railRow(rail)
+                    if (rail != null) railRow(rail, above)
                     routes(above, shown.size - above)
                     if (taxiLink != null && taxiAt == shown.size) item(key = "taxi") {
                         Column(listMotion().padding(horizontal = K.gap4)) { TaxiRow(taxiLink) }

@@ -914,16 +914,30 @@ internal fun PlanChoices(model: KavModel) {
     var walkTurns by remember { mutableStateOf(Prefs.walkTurnsOnCards(ctx)) }
     var confirmEnd by remember { mutableStateOf(Prefs.confirmEndTrip(ctx)) }
     var getOff by remember { mutableStateOf(Prefs.getOffAt(ctx)) }
-    // Kav's: every way of getting there, the usual routes, a card with wheelchair access and usual lateness and without
-    // emissions, and a trip that waits for its time, follows no bus by itself, keeps its cards short, says to get off near the
-    // stop, goes on in a small window and asks before it ends.
-    val kavs = offered.all { it in model.filters } && KavPlan.settings == PlanSettings() && Shown.accessibility && Shown.usualLate && !Shown.co2 &&
+    // Kav's: every way of getting there, the usual routes, Israel Railways' card under the first route by train, a card with
+    // wheelchair access and usual lateness and without emissions, and a trip that waits for its time, follows no bus by
+    // itself, keeps its cards short, says to get off near the stop, goes on in a small window and asks before it ends.
+    val kavs = offered.all { it in model.filters } && KavPlan.settings == PlanSettings() && Shown.accessibility && Shown.usualLate && !Shown.co2 && !Shown.railOnTop &&
         !startNow && !suggestBus && !walkTurns && confirmEnd && Shown.smallWindow && getOff == GET_OFF_DEFAULT
     // The page opens on its choices themselves, set to Kav's; a page holding only a Default or Custom choice was a page
     // for one setting (Noam, 27 Nov 2026). Reset to default shows once something differs.
     Column(Modifier.fillMaxWidth().padding(horizontal = K.gap3)) {
         WaysChoices(model)
         RouteSettings()
+        SectionHeader(T("Search results", "תוצאות החיפוש"))
+        ListGroup {
+            row {
+                ToggleRow(
+                    T("Israel Railways card on top", "כרטיס רכבת ישראל למעלה"), Shown.railOnTop,
+                    { ModeGlyph(Mode.TRAIN, toggleInk(Shown.railOnTop), 18.dp) },
+                    titleMaxLines = 2,
+                    info = T(
+                        "When a route takes the train, the card with Israel Railways' own trains comes before all the routes. Off, it's under the first route that takes the train.",
+                        "כשיש מסלול עם רכבת, הכרטיס עם הרכבות של רכבת ישראל מופיע לפני כל המסלולים. כשזה כבוי, הוא מתחת למסלול הראשון שכולל רכבת.",
+                    ),
+                ) { on -> Shown.railOnTop = on; Prefs.setRailOnTop(ctx, on) }
+            }
+        }
         InfoHeader(T("What a card shows", "מה מוצג בכרטיס"), T(
             "Emissions are CO2e per passenger, worked out from each ride's distance.",
             "הפליטות הן CO2e לנוסע, מחושבות לפי המרחק של כל נסיעה.",
@@ -971,6 +985,7 @@ internal fun PlanChoices(model: KavModel) {
                 Shown.accessibility = true; Prefs.setShowAccessibility(ctx, true)
                 Shown.usualLate = true; Prefs.setUsualLate(ctx, true)
                 Shown.co2 = false; Prefs.setShowCo2(ctx, false)
+                Shown.railOnTop = false; Prefs.setRailOnTop(ctx, false)
                 startNow = false; Prefs.setBeginTripsImmediately(ctx, false)
                 suggestBus = false; OnBus.setSuggest(ctx, false)
                 walkTurns = false; Prefs.setWalkTurnsOnCards(ctx, false)

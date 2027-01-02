@@ -388,6 +388,8 @@ object Shown {
     var updatePrompts by mutableStateOf(true)
     // Usual lateness beside timetable-only times on a line's stop card.
     var usualLate by mutableStateOf(true)
+    // Israel Railways' card above all the routes of a search, not under the first that takes the train.
+    var railOnTop by mutableStateOf(false)
     // A trip goes on in a small window when the rider leaves Kav.
     var smallWindow by mutableStateOf(true)
 }
