@@ -152,9 +152,6 @@ fun PlanHeader(
     onRemoveStop: (Int) -> Unit = {},
     // A place of the way moved, held or by its handle: the start, the stops and the destination, counted from the start, 0.
     onMove: (from: Int, to: Int) -> Unit = { _, _ -> },
-    // An extension's round button under the swap button (ResultsButtons), shown with stops on the way too.
-    button: ResultsButtons.Look? = null,
-    onButton: () -> Unit = {},
 ) {
     // The stops just taken off, each folding shut where it stood while everything under it moves up with it. places: how
     // many stops they and the others make; any other count means the stops changed some other way, and none is shown.
@@ -293,43 +290,27 @@ fun PlanHeader(
                     }
                 }
             }
-            // An extension's button takes the swap button's place in its column alone, with stops on the way.
-            var held by remember { mutableStateOf(button) }
-            if (button != null) held = button
-            // It fades in as the card makes room for it.
+            // The swap and add-a-stop buttons fade in as the card makes room for them.
             AnimatedVisibility(
-                stops.isEmpty() || button != null,
+                stops.isEmpty(),
                 enter = expandHorizontally(spring(1f, 500f)) + fadeIn(tween(200, delayMillis = 60)),
                 exit = shrinkHorizontally(spring(1f, 500f)) + fadeOut(tween(120)),
             ) { Column(Modifier.padding(start = K.gap3)) {
-                AnimatedVisibility(
-                    stops.isEmpty(),
-                    enter = expandVertically(spring(1f, 500f)) + fadeIn(tween(200, delayMillis = 60)),
-                    exit = shrinkVertically(spring(1f, 500f)) + fadeOut(tween(120)),
-                ) { Column {
-                    // The button turns as the two ends trade places.
-                    var turned by remember { mutableFloatStateOf(0f) }
-                    val spin by androidx.compose.animation.core.animateFloatAsState(
-                        turned, spring(dampingRatio = 1f, stiffness = 500f), label = "swap",
+                // The button turns as the two ends trade places.
+                var turned by remember { mutableFloatStateOf(0f) }
+                val spin by androidx.compose.animation.core.animateFloatAsState(
+                    turned, spring(dampingRatio = 1f, stiffness = 500f), label = "swap",
+                )
+                Box(Modifier.graphicsLayer { rotationZ = spin }) {
+                    KavIconButton(
+                        Icons.Rounded.SwapVert, T("Swap start and destination", "החלפת התחלה ויעד"),
+                        { turned += 180f; onSwap() }, floating = true, tint = K.text,
                     )
-                    Box(Modifier.graphicsLayer { rotationZ = spin }) {
-                        KavIconButton(
-                            Icons.Rounded.SwapVert, T("Swap start and destination", "החלפת התחלה ויעד"),
-                            { turned += 180f; onSwap() }, floating = true, tint = K.text,
-                        )
-                    }
-                    if (onAddStop != null) KavIconButton(
-                        Icons.Rounded.AddLocationAlt, T("Add a stop", "הוספת עצירה"), onAddStop,
-                        Modifier.padding(top = K.gap2), floating = true, tint = K.text,
-                    )
-                } }
-                AnimatedVisibility(
-                    button != null,
-                    enter = expandVertically(spring(1f, 500f)) + fadeIn(tween(200, delayMillis = 60)),
-                    exit = shrinkVertically(spring(1f, 500f)) + fadeOut(tween(120)),
-                ) {
-                    held?.let { ResultsButton(it, onButton, Modifier.padding(top = if (stops.isEmpty()) K.gap2 else 0.dp)) }
                 }
+                if (onAddStop != null) KavIconButton(
+                    Icons.Rounded.AddLocationAlt, T("Add a stop", "הוספת עצירה"), onAddStop,
+                    Modifier.padding(top = K.gap2), floating = true, tint = K.text,
+                )
             } }
         }
     }
@@ -343,13 +324,13 @@ private fun Modifier.folded(stop: LeavingStop): Modifier = clipToBounds().graphi
     layout(p.width, (p.height * stop.size.value).toInt()) { p.place(0, 0) }
 }
 
-// An extension's round button on the results (ResultsButtons), as the swap button above it; its icon is in the accent
-// while it's on, as a kept line's or stop's star.
+// An extension's round button on the results (ResultsButtons), as the order button beside it; its icon is in the accent
+// while it's on, as the order's is once it's changed.
 @Composable
 private fun ResultsButton(look: ResultsButtons.Look, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val tint by androidx.compose.animation.animateColorAsState(if (look.on) K.accentInk else K.text, tween(200), label = "resultsButton")
+    val tint by androidx.compose.animation.animateColorAsState(if (look.on) K.accentInk else K.textSecondary, tween(200), label = "resultsButton")
     KavIconButton(iconOf(look.icon) ?: return, look.label, onClick,
-        modifier.semantics { if (look.on) stateDescription = T("On", "פועל") }, floating = true, tint = tint)
+        modifier.semantics { if (look.on) stateDescription = T("On", "פועל") }, tint = tint)
 }
 
 const val MAX_STOPOVERS = 3
@@ -439,6 +420,8 @@ private fun Endpoint(label: String, here: Boolean, dot: Boolean, onClick: () -> 
 internal fun TimeAndOrder(
     label: String, onWhen: () -> Unit, onEarlier: (() -> Unit)?, onLater: (() -> Unit)?, arrows: Boolean,
     order: String, ordered: Boolean, onOrder: () -> Unit,
+    // An extension's round button after the order (ResultsButtons).
+    button: ResultsButtons.Look? = null, onButton: () -> Unit = {},
 ) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = K.gap4),
@@ -466,6 +449,14 @@ internal fun TimeAndOrder(
         }
         val tint by androidx.compose.animation.animateColorAsState(if (ordered) K.accentInk else K.textSecondary, tween(200), label = "orderInk")
         KavIconButton(Icons.AutoMirrored.Rounded.Sort, T("Order routes by", "סדר המסלולים") + ": " + order, onOrder, tint = tint)
+        // It fades in beside the order as the time makes room for it.
+        var held by remember { mutableStateOf(button) }
+        if (button != null) held = button
+        AnimatedVisibility(
+            button != null,
+            enter = expandHorizontally(spring(1f, 500f)) + fadeIn(tween(200, delayMillis = 60)),
+            exit = shrinkHorizontally(spring(1f, 500f)) + fadeOut(tween(120)),
+        ) { held?.let { ResultsButton(it, onButton) } }
     }
 }
 

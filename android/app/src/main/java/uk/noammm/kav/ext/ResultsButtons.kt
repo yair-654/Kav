@@ -2,7 +2,7 @@ package uk.noammm.kav.ext
 
 import org.json.JSONObject
 
-// The results' round button, under the button that swaps the start and the destination (Kav.resultsButton, a
+// The results' round button, in the row of the time, after the button that orders the routes (Kav.resultsButton, a
 // contribution with capability "results.button"; ui/Results.kt draws it). One spot, so of the extensions that set a
 // button, the one switched on last has it, as the last switched on goes first on an action. Kav asks it how the button
 // looks for the search on screen, and tells it a tap.

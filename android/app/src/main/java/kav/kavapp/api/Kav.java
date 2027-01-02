@@ -200,8 +200,8 @@ public interface Kav {
      *  from any thread; told on the main thread. */
     default void pickFile(String[] types, Picked picked) {}
 
-    /** API 5, newer than Kav 5.5. One round button on a search's results, under the button that swaps the start and the
-     *  destination (manifest: a contribution with capability "results.button"; without it, it throws). Of the extensions
+    /** API 5, newer than Kav 5.5. One round button on a search's results, in the row of the time, after the button that
+     *  orders the routes (manifest: a contribution with capability "results.button"; without it, it throws). Of the extensions
      *  that set one, the one the rider switched on last has the button. look and tapped are told the search on screen, as
      *  JSON text: {"from", "to", "stops", "at", "way"}, each place {"name", "lat", "lon"} (from with no place of its own is
      *  where the rider is, and null until Kav knows where that is; to null until the rider picks one), stops the places on

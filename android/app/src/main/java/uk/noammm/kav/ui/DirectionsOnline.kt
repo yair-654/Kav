@@ -1062,8 +1062,6 @@ fun DirectionsOnline(model: KavModel) {
                         },
                         onSwap = { resultAction("results.endpoints.swap") { swapEnds() } },
                         onBack = { leaveResults() },
-                        button = resultsButton,
-                        onButton = { refreshLimit.clear(); resultsButton?.let { ResultsButtons.tap(ctx, it.identity, buttonSearch()) } },
                     )
                 }
             }
@@ -1091,6 +1089,8 @@ fun DirectionsOnline(model: KavModel) {
                             }),
                             arrows = shift?.replaced == null,
                             order = sort.labelText(), ordered = sort != Sort.RECOMMENDED, onOrder = { orderOpen = true },
+                            button = resultsButton,
+                            onButton = { refreshLimit.clear(); resultsButton?.let { ResultsButtons.tap(ctx, it.identity, buttonSearch()) } },
                         )
                     }
                     // Extensions' views around Earlier and Later, or in their place.
