@@ -271,9 +271,24 @@ object KavPlans {
         // car would have to stop there.
         if (start != null && start < car.arr) return null
         val first = k.route.legs.indexOfFirst { it.kind == Transit.LegKind.RIDE }
-        if (first < 0 || (0 until first).any { k.route.legs[it].visit != null }) return null
+        // A route that's only a walk: the car lets the rider out near where they're going, and they walk the rest.
+        if (first < 0) return walkedAfter(k, start ?: car.arr, walks, nowS)
+            ?.let { Kept(it.with(legs = listOf(car) + it.legs, dep = car.dep), k.resolved, k.at, k.stops) }
+        if ((0 until first).any { k.route.legs[it].visit != null }) return null
         val laid = laidOut(k, start ?: car.arr, walks, nowS) ?: return null
         return Kept(laid.with(legs = listOf(car) + laid.legs, dep = car.dep), k.resolved, k.at, k.stops)
+    }
+
+    // A route that's only walking, after a car: its walks one after another from `at`, at the times walks gives them. Null
+    // when it has anything but walking, goes through a stop on the way (the car would have to stop there), or the walks
+    // don't match.
+    internal fun walkedAfter(k: Kept, at: Long, walks: List<Long>?, nowS: Long): Transit.Itinerary? {
+        val legs = k.route.legs.toMutableList()
+        if (legs.isEmpty() || legs.any { it.kind != Transit.LegKind.WALK || it.visit != null }) return null
+        if (walks != null && (walks.size != legs.size || walks.any { it !in 0..DAY_S })) return null
+        if (at < nowS - 60) return null
+        Pipeline.place(legs, 0, legs.size, at, at, { j -> walks?.get(j) ?: (legs[j].arr - legs[j].dep).coerceAtLeast(0) })
+        return k.route.with(legs = legs, dep = legs.first().dep, arr = legs.last().arr, tags = k.route.tags - KavPlan.LIKELY_MISSED)
     }
 
     // A car ride an extension's answer starts a route with ("car"), from where the search starts; null when it isn't right:

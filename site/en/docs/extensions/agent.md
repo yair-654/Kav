@@ -2304,6 +2304,13 @@ kav.provide("results.add") { input ->
   or as a change; to a walking model the walk from it to the first ride is a `"transfer"`, as after a taxi. A car that has left already, or whose road doesn't start where the search does, is left out with its
   route. **Kav 5.5 and older ignore `car`** and would take the route as if the rider started where it does: answer one
   only on a Kav whose `kav.apiVersion()` is 5 and that gives legs a `car` field (each leg of the asked `routes` has it).
+- **A car ride and then only a walk** (the driver goes right by where the rider is going): the route with a `"car"` may
+  be one `kav.plan` found that is only walking, from where the car lets the rider out to where the search ends (`kav.plan`
+  gives such a route for a short way, beside the ones by bus). Kav lays its walks out one after another from `arr` (or
+  `start`), as many seconds each as `walks` gives, and the trip is the car ride and the walk: no bus or train, no fare
+  and nothing to pay. To a walking model that walk is `"egress"`. A walk through a stop on the way is left out, as the car
+  would have to stop there. **Kav 6.0.1 and older leave such a route out**, so answer one beside what you'd show without
+  it.
 - Within 20 seconds; Kav's own routes stay on screen meanwhile. A route Kav doesn't know or can't lay out so is left
   out, and an answer Kav can't read adds nothing.
 
